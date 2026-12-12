@@ -16,7 +16,7 @@ resource "datadog_logs_custom_pipeline" "otelDemoRecommendation" {
     }
   }
   name       = "OTel Demo - Recommendation Service "
-  tags       = ["application:otel-demo", "terraform:true", "team:otel-store-team"]
+  tags       = ["application:otel-demo", "terraform:true", "team:${local.otel-store-team-handle}"]
   is_enabled = true
 }
 resource "datadog_logs_custom_pipeline" "otelDemoCart" {
@@ -39,7 +39,7 @@ resource "datadog_logs_custom_pipeline" "otelDemoCart" {
     }
   }
   name       = "OTel Demo - Cart Service "
-  tags       = ["application:otel-demo", "terraform:true", "team:otel-store-team"]
+  tags       = ["application:otel-demo", "terraform:true", "team:${local.otel-store-team-handle}"]
   is_enabled = true
 }
 resource "datadog_logs_custom_pipeline" "otelDemoAds" {
@@ -79,7 +79,7 @@ resource "datadog_logs_custom_pipeline" "otelDemoAds" {
     }
   }
   name       = "OTel Demo - Ads Service "
-  tags       = ["application:otel-demo", "terraform:true", "team:otel-store-team"]
+  tags       = ["application:otel-demo", "terraform:true", "team:${local.otel-store-team-handle}"]
   is_enabled = true
 }
 resource "datadog_logs_custom_pipeline" "otelDemoShipping" {
@@ -103,7 +103,7 @@ resource "datadog_logs_custom_pipeline" "otelDemoShipping" {
     }
   }
   name       = "OTel Demo - Shipping Service "
-  tags       = ["application:otel-demo", "terraform:true", "team:otel-store-team"]
+  tags       = ["application:otel-demo", "terraform:true", "team:${local.otel-store-team-handle}"]
   is_enabled = true
 }
 resource "datadog_logs_custom_pipeline" "otelDemoImageProvider" {
@@ -124,7 +124,7 @@ resource "datadog_logs_custom_pipeline" "otelDemoImageProvider" {
     }
   }
   name       = "OTel Demo - Image Provider Service "
-  tags       = ["application:otel-demo", "terraform:true", "team:otel-store-team"]
+  tags       = ["application:otel-demo", "terraform:true", "team:${local.otel-store-team-handle}"]
   is_enabled = true
 }
 resource "datadog_logs_custom_pipeline" "otelDemoQuote" {
@@ -145,7 +145,7 @@ resource "datadog_logs_custom_pipeline" "otelDemoQuote" {
     }
   }
   name       = "OTel Demo - Quote Service "
-  tags       = ["application:otel-demo", "terraform:true", "team:otel-store-team"]
+  tags       = ["application:otel-demo", "terraform:true", "team:${local.otel-store-team-handle}"]
   is_enabled = true
 }
 resource "datadog_logs_custom_pipeline" "otelDemoFrontendProxy" {
@@ -166,7 +166,7 @@ resource "datadog_logs_custom_pipeline" "otelDemoFrontendProxy" {
     }
   }
   name       = "OTel Demo - Frontend Proxy Service "
-  tags       = ["application:otel-demo", "terraform:true", "team:otel-store-team"]
+  tags       = ["application:otel-demo", "terraform:true", "team:${local.otel-store-team-handle}"]
   is_enabled = true
 }
 resource "datadog_logs_custom_pipeline" "otelDemoFraudDetection" {
@@ -181,7 +181,6 @@ resource "datadog_logs_custom_pipeline" "otelDemoFraudDetection" {
         match_rules   = <<-EOT
 						fraudDetection Consumed record with orderId: %%{notSpace:frauddetection.orderid}(, topic=%%{word:frauddetection.topic})?(, partition=%%{number:fraudetection.number})?(, offset=%%{number:frauddetection.offset})?, and updated total count to: %%{integer:frauddetection.detectioncount}
 						fraudDetectionDetailed %%{date("yyyy-MM-dd HH:mm:ss"):timestamp} - fraud-detection - Consumed record with orderId: %%{notSpace:frauddetection.orderid}(, topic=%%{word:frauddetection.topic})?(, partition=%%{number:fraudetection.number})?(, offset=%%{number:frauddetection.offset})?, and updated total count to: %%{integer:frauddetection.detectioncount} trace_id=%%{notSpace:trace.traceid} span_id=%%{notSpace:trace.spanid} trace_flags=%%{integer:trace.flagid}
-
 						EOT
       }
       name       = "Log Parser for Fraud Detection Service"
@@ -189,7 +188,7 @@ resource "datadog_logs_custom_pipeline" "otelDemoFraudDetection" {
     }
   }
   name       = "OTel Demo - Fraud Detection Service "
-  tags       = ["application:otel-demo", "terraform:true", "team:otel-store-team"]
+  tags       = ["application:otel-demo", "terraform:true", "team:${local.otel-store-team-handle}"]
   is_enabled = true
 }
 resource "datadog_logs_custom_pipeline" "otelDemoKafka" {
@@ -197,7 +196,7 @@ resource "datadog_logs_custom_pipeline" "otelDemoKafka" {
     query = "service:kafka"
   }
   name       = "OTel Demo - Kafka Service "
-  tags       = ["application:otel-demo", "terraform:true", "team:otel-store-team"]
+  tags       = ["application:otel-demo", "terraform:true", "team:${local.otel-store-team-handle}"]
   is_enabled = true
 }
 resource "datadog_logs_custom_pipeline" "otelDemoCheckout" {
@@ -205,7 +204,7 @@ resource "datadog_logs_custom_pipeline" "otelDemoCheckout" {
     query = "service:checkout"
   }
   name       = "OTel Demo - Checkout Service "
-  tags       = ["application:otel-demo", "terraform:true", "team:otel-store-team"]
+  tags       = ["application:otel-demo", "terraform:true", "team:${local.otel-store-team-handle}"]
   is_enabled = true
 }
 resource "datadog_logs_custom_pipeline" "otelDemoAccounting" {
@@ -226,7 +225,7 @@ resource "datadog_logs_custom_pipeline" "otelDemoAccounting" {
     }
   }
   name       = "OTel Demo - Accounting Service "
-  tags       = ["application:otel-demo", "terraform:true", "team:otel-store-team"]
+  tags       = ["application:otel-demo", "terraform:true", "team:${local.otel-store-team-handle}"]
   is_enabled = true
 }
 resource "datadog_logs_custom_pipeline" "otelDemoEmail" {
@@ -234,7 +233,7 @@ resource "datadog_logs_custom_pipeline" "otelDemoEmail" {
     query = "service:email"
   }
   name       = "OTel Demo - Email Service "
-  tags       = ["application:otel-demo", "terraform:true", "team:otel-store-team"]
+  tags       = ["application:otel-demo", "terraform:true", "team:${local.otel-store-team-handle}"]
   is_enabled = true
 }
 resource "datadog_logs_custom_pipeline" "otelDemoValkeyCart" {
@@ -242,7 +241,7 @@ resource "datadog_logs_custom_pipeline" "otelDemoValkeyCart" {
     query = "service:valkey-cart"
   }
   name       = "OTel Demo - Valkey Service "
-  tags       = ["application:otel-demo", "terraform:true", "team:otel-store-team"]
+  tags       = ["application:otel-demo", "terraform:true", "team:${local.otel-store-team-handle}"]
   is_enabled = true
 }
 resource "datadog_logs_custom_pipeline" "otelDemoAstronomyDB" {
@@ -250,6 +249,6 @@ resource "datadog_logs_custom_pipeline" "otelDemoAstronomyDB" {
     query = "service:astronomy-db"
   }
   name       = "OTel Demo - AstronomyDB Service "
-  tags       = ["application:otel-demo", "terraform:true", "team:otel-store-team"]
+  tags       = ["application:otel-demo", "terraform:true", "team:${local.otel-store-team-handle}"]
   is_enabled = true
 }

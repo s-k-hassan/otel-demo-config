@@ -1,33 +1,34 @@
 resource "datadog_monitor_json" "monitor_json" {
-  monitor = file("${path.module}/monitors.json")
+  monitor = templatefile("${path.module}/monitors.json.tftpl", {
+    envTag                 = var.envTag,
+    otel-store-team-handle = local.otel-store-team-handle
+  })
 }
 
 resource "datadog_monitor" "bookRecommendationComparison" {
   name                   = "High Number of Book Recommendations Compared to Assembly"
   type                   = "log alert"
-  query                  = <<EOT
-formula("(query1 / (query + query1)) * 100").last("5m") > 60
-EOT
-  message                = <<EOT
-Hi @team-otel-store-team
+  query                  = "formula(\"(query1 / (query + query1)) * 100\").last(\"5m\") > 60"
+  message                = <<-EOT
+                          Hi @team-otel-store-team
 
-{{#is_alert}}
-There has been a high number of recommendations for Books compared to Assembly from the Ads service. You should check if the system is providing correct ads to users as this is unexpected.
-{{/is_alert}}
+                          {{#is_alert}}
+                          There has been a high number of recommendations for Books compared to Assembly from the Ads service. You should check if the system is providing correct ads to users as this is unexpected.
+                          {{/is_alert}}
 
-{{#is_alert_to_warning}}
-The Book recommendations compared to Assembly is elevated but reducing.
-{{/is_alert_to_warning}}
+                          {{#is_alert_to_warning}}
+                          The Book recommendations compared to Assembly is elevated but reducing.
+                          {{/is_alert_to_warning}}
 
-{{#is_warning}}
-The Book recommendations compared to Assembly is elevated but within expected bounds.
-{{/is_warning}}
+                          {{#is_warning}}
+                          The Book recommendations compared to Assembly is elevated but within expected bounds.
+                          {{/is_warning}}
 
-{{#is_alert_recovery}}
-The Book recommendations compared to Assembly is back to expected levels
-{{/is_alert_recovery}}
-EOT
-  tags                   = ["service:ad", "env:demo", "team:otel-store-team", "terraform:true"]
+                          {{#is_alert_recovery}}
+                          The Book recommendations compared to Assembly is back to expected levels
+                          {{/is_alert_recovery}}
+                          EOT
+  tags                   = ["service:ad", "env:${var.envTag}", "team:${local.otel-store-team-handle}", "terraform:true"]
   priority               = 4
   draft_status           = "published"
   groupby_simple_monitor = false
@@ -50,9 +51,7 @@ EOT
       data_source = "logs"
       name        = "query1"
       search {
-        query = <<EOT
-service:ad @ad.targetedItem:books env:demo
-EOT
+        query = "service:ad @ad.targetedItem:books env:${var.envTag}"
       }
       indexes = ["*"]
     }
@@ -64,9 +63,7 @@ EOT
       data_source = "logs"
       name        = "query"
       search {
-        query = <<EOT
-service:ad @ad.targetedItem:assembly env:demo
-EOT
+        query = "service:ad @ad.targetedItem:assembly env:${var.envTag}"
       }
       indexes = ["*"]
     }
@@ -76,15 +73,13 @@ EOT
 resource "datadog_monitor" "frontendProxyChangeInThroughput" {
   name                     = "Service frontend-proxy has an abnormal change in throughput"
   type                     = "query alert"
-  query                    = <<EOT
-change(avg(last_5m),last_1d):sum:trace.http.server.request.hits{env:demo,service:frontend-proxy,span.kind:server} by {http.status_code}.as_rate() > 1
-EOT
-  message                  = <<EOT
-`frontend-proxy` throughput has deviated compared to the same time period yesterday
+  query                    = "change(avg(last_5m),last_1d):sum:trace.http.server.request.hits{env:${var.envTag},service:frontend-proxy,span.kind:server} by {http.status_code}.as_rate() > 1"
+  message                  = <<-EOT
+                            `frontend-proxy` throughput has deviated compared to the same time period yesterday
 
-@team-otel-store-team
-EOT
-  tags                     = ["team:otel-store-team", "service:frontend-proxy", "env:demo", "terraform:true"]
+                            @team-otel-store-team
+                            EOT
+  tags                     = ["team:${local.otel-store-team-handle}", "service:frontend-proxy", "env:${var.envTag}", "terraform:true"]
   draft_status             = "published"
   escalation_message       = <<EOT
 
