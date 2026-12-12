@@ -13,5 +13,5 @@ variable "datadogAppKey" {
 variable "datadogEnvTag" {
   type        = string
   description = "The default env tag applied to the OTel Store Environment"
-  default     = "demo"
+  default     = ""
 }
