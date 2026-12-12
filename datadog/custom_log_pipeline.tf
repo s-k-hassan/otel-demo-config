@@ -8,9 +8,8 @@ resource "datadog_logs_custom_pipeline" "otelDemoRecommendation" {
       grok {
         support_rules = ""
         match_rules   = <<-EOT
-						listRecommendations Receive ListRecommendations for product ids:\['%%{notSpace:product}', '%%{notSpace:product}', '%%{notSpace:product}', '%%{notSpace:product}', '%%{notSpace:product}'\]
-						listRecommendationsDetailed %%{date("yyyy-MM-dd hh:mm:ss,SSS"):timestamp} %%{word:level} \[%%{word}\] \[%%{notSpace:logger.logsource}:%%{integer:logger.line}\] \[trace_id=%%{notSpace:trace.traceid} span_id=%%{notSpace:trace.spanid} resource.service.name=%%{word:service.name} trace_sampled=%%{word:trace.sampled}] - Receive ListRecommendations for product ids:\['%%{notSpace:product}', '%%{notSpace:product}', '%%{notSpace:product}', '%%{notSpace:product}', '%%{notSpace:product}'\]
-						EOT
+						listRecommendations122026 (%%{date("yyyy-MM-dd'T'hh:mm:ss.SSSZ"):timestamp}\s+%%{word:status} %%{number:process.id} --- \[%%{notSpace:service.name}\] \[%%{notSpace:thread.name}\] %%{notSpace:logger.name}\s+: )?Receive %%{word:action} for product ids:%%{data:product.ids:array("[]",", ")}
+ 						EOT
       }
       name       = "Log Parser for Recommendation Service"
       is_enabled = true
