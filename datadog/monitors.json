@@ -1,0 +1,43 @@
+{
+    "name": "Service frontend-proxy has a high p90 latency",
+    "type": "apm-metric alert",
+    "query": "formula(\"query1\").rollup(\"percentile\").last(\"5m\") > 0.016",
+    "message": "`frontend-proxy` 90th percentile latency is too high.\r\n\r\n@team-otel-store-team",
+    "tags": [
+        "team:otel-store-team",
+        "service:frontend-proxy",
+        "env:demo",
+        "terraform:true"
+    ],
+    "options": {
+        "thresholds": {
+            "critical": 0.016,
+            "warning": 0.0145
+        },
+        "notify_audit": false,
+        "renotify_interval": 30,
+        "variables": [
+            {
+                "name": "query1",
+                "data_source": "apm_metrics",
+                "stat": "latency_p90",
+                "service": "frontend-proxy",
+                "operation_name": "http.server.request",
+                "span_kind": "server",
+                "query_filter": "-http.status_code:404, env:demo ",
+                "group_by": []
+            }
+        ],
+        "threshold_windows": null,
+        "on_missing_data": "show_and_notify_no_data",
+        "include_tags": false,
+        "renotify_statuses": [
+            "alert",
+            "no data"
+        ],
+        "new_host_delay": 300
+    },
+    "priority": null,
+    "draft_status": "published",
+    "assets": []
+}

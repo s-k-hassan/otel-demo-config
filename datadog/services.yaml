@@ -1,0 +1,492 @@
+services:
+  otel-demo-system:
+    apiVersion: v3
+    kind: system
+    metadata:
+      name: otel-demo-system
+      displayName: OTel Demo System
+      owner: otel-store-team
+      tags:
+        - terraform:true
+      links:
+        - name: Helm Chart
+          type: repo
+          provider: GitHub
+          url: https://github.com/open-telemetry/opentelemetry-helm-charts/tree/main/charts/opentelemetry-demo
+        - name: Service Dashboard
+          type: dashboard
+          provider: Datadog
+          url: https://app.datadoghq.com/dashboard/atk-e8x-azm/samhassans-dashboard-mon-nov-23-100301-am?fromUser=false&refresh_mode=sliding&tab_id=d9167fc6-7745-43d8-8eb3-49c2c87b46a3&tpl_var_env%5B0%5D=demo&from_ts=1795385089089&to_ts=1795388689089&live=true
+    spec:
+      components:
+        - service:otel-demo-postgres
+        - service:peer.hostname:agent
+  otel-demo-valkey:
+    apiVersion: v3
+    kind: service
+    metadata:
+      name: otel-demo-valkey
+      displayName: OTel Demo Valkey Service
+      owner: otel-store-team
+      tags:
+        - terraform:true
+    datadog:
+      codeLocations:
+        - repositoryURL: github.com/open-telemetry/opentelemetry-demo
+          paths:
+            - /src/cart
+    spec:
+      dependsOn:
+        - datastore:peer.db.system:redis,peer.hostname:valkey-cart
+      componentOf:
+        - system:otel-demo-system
+  otel-demo-recommendation:
+    apiVersion: v3
+    kind: service
+    metadata:
+      name: recommendation
+      displayName: OTel Demo Recommendation Service
+      owner: otel-store-team
+      tags:
+        - terraform:true
+    datadog:
+      codeLocations:
+        - repositoryURL: github.com/open-telemetry/opentelemetry-demo
+          paths:
+            - /src/recommendation
+    spec:
+      languages:
+        - python
+      type: web
+      dependsOn:
+        - service:flagd
+      componentOf:
+        - system:otel-demo-system
+  otel-demo-shipping:
+    apiVersion: v3
+    kind: service
+    metadata:
+      name: shipping
+      displayName: OTel Demo Shipping Service
+      owner: otel-store-team
+      tags:
+        - terraform:true
+    datadog:
+      codeLocations:
+        - repositoryURL: github.com/open-telemetry/opentelemetry-demo/tree/main
+          paths:
+            - /src/shipping
+    spec:
+      type: web
+      dependsOn:
+        - service:quote
+        - service:flagd
+      componentOf:
+        - system:otel-demo-system
+  otel-demo-quote:
+    apiVersion: v3
+    kind: service
+    metadata:
+      name: quote
+      displayName: OTel Demo Quote Service
+      owner: otel-store-team
+      tags:
+        - terraform:true
+    datadog:
+      codeLocations:
+        - repositoryURL: github.com/open-telemetry/opentelemetry-demo
+          paths:
+            - /src/quote
+    spec:
+      type: web
+      componentOf:
+        - system:otel-demo-system
+  otel-demo-product-catalog:
+    apiVersion: v3
+    kind: service
+    metadata:
+      name: product-catalog
+      displayName: OTel Demo Product Catalog Service
+      owner: otel-store-team
+      tags:
+        - terraform:true
+    datadog:
+      codeLocations:
+        - repositoryURL: github.com/open-telemetry/opentelemetry-demo
+          paths:
+            - /src/product-catalog
+    spec:
+      languages:
+        - go
+      type: web
+      dependsOn:
+        - service:otel-demo-postgres
+        - service:flagd
+      componentOf:
+        - system:otel-demo-system
+  otel-demo-postgres:
+    apiVersion: v3
+    kind: service
+    metadata:
+      name: otel-demo-postgres
+      displayName: OTel Demo Postgres Database Service
+      owner: otel-store-team
+      tags:
+        - terraform:true
+    datadog:
+      codeLocations:
+        - repositoryURL: github.com/open-telemetry/opentelemetry-demo
+          paths:
+            - /src/postgresql
+    spec:
+      type: db
+      componentOf:
+        - system:otel-demo-system
+  otel-demo-payment:
+    apiVersion: v3
+    kind: service
+    metadata:
+      name: payment
+      displayName: OTel Demo Payment Service
+      owner: otel-store-team
+      tags:
+        - terraform:true
+    datadog:
+      codeLocations:
+        - repositoryURL: github.com/open-telemetry/opentelemetry-demo
+          paths:
+            - /src/payment
+    spec:
+      languages:
+        - javascript
+      type: web
+      dependsOn:
+        - service:flagd
+      componentOf:
+        - system:otel-demo-system
+  otel-demo-load-generator:
+    apiVersion: v3
+    kind: service
+    metadata:
+      name: load-generator
+      displayName: OTel Demo Load Generator Service
+      owner: otel-store-team
+      tags:
+        - terraform:true
+    datadog:
+      codeLocations:
+        - repositoryURL: github.com/open-telemetry/opentelemetry-demo
+          paths:
+            - /src/load-generator
+    spec:
+      languages:
+        - python
+      type: custom
+      componentOf:
+        - system:otel-demo-system
+  otel-demo-kafka:
+    apiVersion: v3
+    kind: service
+    metadata:
+      name: otel-demo-kafka
+      displayName: OTel Demo Kafka Service
+      owner: otel-store-team
+      tags:
+        - terraform:true
+    datadog:
+      codeLocations:
+        - repositoryURL: github.com/open-telemetry/opentelemetry-demo
+          paths:
+            - /src/kafka
+    spec:
+      dependsOn:
+        - queue:peer.messaging.destination:orders,peer.messaging.system:kafka
+        - queue:peer.messaging.system:kafka,peer.service:kafka
+      componentOf:
+        - system:otel-demo-system
+  otel-demo-image-provider:
+    apiVersion: v3
+    kind: service
+    metadata:
+      name: image-provider
+      displayName: OTel Demo Image Provider Service
+      owner: otel-store-team
+      tags:
+        - terraform:true
+    datadog:
+      codeLocations:
+        - repositoryURL: github.com/open-telemetry/opentelemetry-demo
+          paths:
+            - /src/image-provider
+    spec:
+      type: web
+      componentOf:
+        - system:otel-demo-system
+  otel-demo-frontend:
+    apiVersion: v3
+    kind: service
+    metadata:
+      name: frontend-web
+      displayName: OTel Demo Frontend Web Service
+      owner: otel-store-team
+      tags:
+        - terraform:true
+    datadog:
+      codeLocations:
+        - repositoryURL: github.com/open-telemetry/opentelemetry-demo
+          paths:
+            - /src/frontend-web
+    spec:
+      languages:
+        - javascript
+      type: web
+      dependsOn:
+        - service:frontend-proxy
+      componentOf:
+        - system:otel-demo-system
+  otel-demo-frontend-service:
+    apiVersion: v3
+    kind: service
+    metadata:
+      name: frontend
+      displayName: OTel Demo Frontend Service
+      owner: otel-store-team
+      tags:
+        - terraform:true
+    datadog:
+      codeLocations:
+        - repositoryURL: github.com/open-telemetry/opentelemetry-demo
+          paths:
+            - /src/frontend
+    spec:
+      languages:
+        - javascript
+      type: web
+      dependsOn:
+        - service:currency
+        - service:checkout
+        - service:recommendation
+        - service:cart
+        - service:ad
+        - service:product-catalog
+        - service:shipping
+      componentOf:
+        - system:otel-demo-system
+  otel-demo-frontend-proxy:
+    apiVersion: v3
+    kind: service
+    metadata:
+      name: frontend-proxy
+      displayName: OTel Demo Frontend Proxy Service
+      owner: otel-store-team
+      tags:
+        - terraform:true
+    datadog:
+      codeLocations:
+        - repositoryURL: github.com/open-telemetry/opentelemetry-demo
+          paths:
+            - /src/frontend-proxy
+    spec:
+      type: web
+      dependsOn:
+        - service:frontend
+        - service:flagd
+        - service:image-provider
+      componentOf:
+        - system:otel-demo-system
+  otel-demo-fraud-detection:
+    apiVersion: v3
+    kind: service
+    metadata:
+      name: fraud-detection
+      displayName: OTel Demo Fraud Detection Service
+      owner: otel-store-team
+      tags:
+        - terraform:true
+    datadog:
+      codeLocations:
+        - repositoryURL: github.com/open-telemetry/opentelemetry-demo
+          paths:
+            - /src/fraud-detection
+    spec:
+      languages:
+        - jvm
+      type: custom
+      dependsOn:
+        - service:otel-demo-kafka
+      componentOf:
+        - system:otel-demo-system
+  otel-demo-flagd:
+    apiVersion: v3
+    kind: service
+    metadata:
+      name: flagd
+      displayName: OTel Demo Flagd Service
+      owner: otel-store-team
+      tags:
+        - terraform:true
+    datadog:
+      codeLocations:
+        - repositoryURL: github.com/open-telemetry/opentelemetry-demo
+          paths:
+            - /src/flagd
+    spec:
+      languages:
+        - go
+      type: web
+      componentOf:
+        - system:otel-demo-system
+  otel-demo-email:
+    apiVersion: v3
+    kind: service
+    metadata:
+      name: email
+      displayName: OTel Demo Email Service
+      owner: otel-store-team
+      tags:
+        - terraform:true
+    datadog:
+      codeLocations:
+        - repositoryURL: github.com/open-telemetry/opentelemetry-demo
+          paths:
+            - /src/email
+    spec:
+      languages:
+        - ruby
+      type: web
+      dependsOn:
+        - service:flagd
+      componentOf:
+        - system:otel-demo-system
+  otel-demo-currency:
+    apiVersion: v3
+    kind: service
+    metadata:
+      name: currency
+      displayName: OTel Demo Currency Service
+      owner: otel-store-team
+      tags:
+        - terraform:true
+    datadog:
+      codeLocations:
+        - repositoryURL: github.com/open-telemetry/opentelemetry-demo
+          paths:
+            - /src/currency
+    spec:
+      type: web
+      componentOf:
+        - system:otel-demo-system
+  otel-demo-checkout:
+    apiVersion: v3
+    kind: service
+    metadata:
+      name: checkout
+      displayName: OTel Demo Checkout Service
+      owner: otel-store-team
+      tags:
+        - terraform:true
+    datadog:
+      codeLocations:
+        - repositoryURL: github.com/open-telemetry/opentelemetry-demo
+          paths:
+            - /src/checkout
+    spec:
+      languages:
+        - go
+      type: web
+      dependsOn:
+        - service:payment
+        - service:shipping
+        - service:cart
+        - service:currency
+        - service:otel-demo-kafka
+        - service:email
+        - service:flagd
+      componentOf:
+        - system:otel-demo-system
+  otel-demo-cart:
+    apiVersion: v3
+    kind: service
+    metadata:
+      name: cart
+      displayName: OTel Demo Cart Service
+      owner: otel-store-team
+      tags:
+        - terraform:true
+    datadog:
+      codeLocations:
+        - repositoryURL: github.com/open-telemetry/opentelemetry-demo
+          paths:
+            - /src/cart
+    spec:
+      languages:
+        - dotnet
+      type: web
+      dependsOn:
+        - service:flagd
+        - service:otel-demo-valkey
+      componentOf:
+        - system:otel-demo-system
+  otel-demo-agent:
+    apiVersion: v3
+    kind: service
+    metadata:
+      name: agent
+      displayName: OTel Demo Agent Service
+      owner: otel-store-team
+      tags:
+        - terraform:true
+    spec:
+      languages:
+        - python
+      type: web
+      dependsOn:
+        - service:frontend-proxy
+        - service:flagd
+      componentOf:
+        - system:otel-demo-system
+  otel-demo-ad:
+    apiVersion: v3
+    kind: service
+    metadata:
+      name: ad
+      displayName: OTel Demo Ad Service
+      owner: otel-store-team
+      tags:
+        - terraform:true
+    datadog:
+      codeLocations:
+        - repositoryURL: github.com/open-telemetry/opentelemetry-demo
+          paths:
+            - /src/ad
+    spec:
+      languages:
+        - jvm
+      type: web
+      dependsOn:
+        - service:flagd
+      componentOf:
+        - system:otel-demo-system
+  otel-demo-accounting:
+    apiVersion: v3
+    kind: service
+    metadata:
+      name: accounting
+      displayName: OTel Demo Accounting Service
+      owner: otel-store-team
+      tags:
+        - terraform:true
+    datadog:
+      codeLocations:
+        - repositoryURL: github.com/open-telemetry/opentelemetry-demo
+          paths:
+            - /src/accounting
+    spec:
+      languages:
+        - dotnet
+      type: custom
+      dependsOn:
+        - service:otel-demo-postgres
+        - service:otel-demo-kafka
+      componentOf:
+        - system:otel-demo-system
